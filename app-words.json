@@ -1,0 +1,44 @@
+{
+  "record": "tellop-app-words",
+  "version": 1,
+  "keys": [],
+  "records": [
+    {
+      "name": "Jar",
+      "label": {
+        "tr": "Bahşiş kavanozları",
+        "en": "Tip jars"
+      },
+      "fields": [
+        {
+          "name": "ownerId",
+          "label": {
+            "tr": "Sahibi",
+            "en": "Owner"
+          }
+        },
+        {
+          "name": "walletAddress",
+          "label": {
+            "tr": "Cüzdan adresi",
+            "en": "Wallet address"
+          }
+        },
+        {
+          "name": "title",
+          "label": {
+            "tr": "Başlık",
+            "en": "Title"
+          }
+        },
+        {
+          "name": "thanks",
+          "label": {
+            "tr": "Teşekkür cümlesi",
+            "en": "Thank-you line"
+          }
+        }
+      ]
+    }
+  ]
+}

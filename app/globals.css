@@ -1,0 +1,1788 @@
+/*
+ * How this app looks.
+ *
+ * The values live next door in `tokens.css` and `fonts.css`, which **Tellop owns and
+ * replaces whole** when the look-and-feel step is approved. Everything here reads them
+ * by name, so a new look is two files changing rather than a search through rules - and
+ * nothing here ever writes a colour, a radius, a shadow or a font family of its own.
+ *
+ * Every name ending in `-foreground` is what is legible *on* the name beside it. Use the
+ * pair; one half of it over some other colour is a pair of colours nobody checked.
+ *
+ * The imports have to be the first statements in the file: CSS puts `@import` before
+ * every rule, and a browser ignores one that comes later. `tokens.css` and `fonts.css`
+ * come first on purpose: they define the names everything below reads.
+ *
+ * ## The component kit reads the same names
+ *
+ * The pieces under `components/` are written in Tailwind's utility names - `bg-primary`,
+ * `text-muted-foreground`, `rounded-lg`. The `@theme` block below is the one place those
+ * names are joined to this app's own: `--color-primary: var(--primary)` and nothing else,
+ * so a piece of the kit is coloured by `tokens.css` exactly like a rule written by hand.
+ * There is no colour, no radius, no shadow and no font family anywhere in this file.
+ *
+ * `kit.css` beside this one is the kit's own sheet, copied in whole from the people who
+ * wrote the pieces - the open/closed states, the fade edges, the shimmer. It travels with
+ * the app so nothing has to be fetched for it, and it names none of this app's colours;
+ * every file it came from is written down in `components/PROVENANCE.json`.
+ *
+ * Two of the thirty-four names are deliberately NOT in that block under their own spelling -
+ * `--shadow` and `--radius` - and the reason is mechanical rather than stylistic. Measured:
+ * adding `--shadow: var(--shadow)` there puts `:root,:host{--shadow:var(--shadow)}` into the
+ * built stylesheet, after `tokens.css`'s real value and therefore winning over it, and a
+ * declaration that refers to itself is one CSS throws away. The shadow would silently stop
+ * existing everywhere. So both are read straight where a rule wants them -
+ * `box-shadow: var(--shadow)`, `border-radius: var(--radius)` - the way `--reading` and
+ * `--font-body` already are.
+ *
+ * That is about the two names themselves, and it is NOT the same as saying the kit's own
+ * `shadow-*` and `rounded-*` classes cannot reach this look. They can, and they do, because
+ * the names in the block are DIFFERENT names: `--shadow-sm` is not `--shadow`, so there is
+ * no self-reference and nothing is thrown away. The four small steps are pointed at this
+ * look's shadow, which is what makes a kit card carry the shadow the look chose without one
+ * line of the piece being edited. Measured in the built stylesheet: `.shadow-md` and every
+ * `shadow-sm` rule come out as `--tw-shadow: var(--shadow)`, where before the same build
+ * gave them a fixed grey of their own. `2xs` and `xs` are pointed the same way although no
+ * piece here uses one yet, so the day one does it inherits the look rather than a stranger's
+ * grey. `shadow-lg`, `shadow-xl` and up are deliberately left as they came:
+ * those are what a dialog or a menu floats on, and how far a thing floats above the page is
+ * about depth rather than about a look's own resting shadow. `shadow-(--shadow)` still works
+ * and still means the same thing; it is now the long way round for the small steps.
+ *
+ * The kit's corner sizes are derived from `--radius` under the `--radius-*` names, which
+ * collide with nothing - `xs` through `4xl`, multiples of the one chosen radius, so every
+ * `rounded-*` class in the kit is this look's corner too. A rule here that wants a smaller
+ * or a rounder corner than `var(--radius)` reads one of those steps by name -
+ * `var(--radius-xs)`, `var(--radius-4xl)` - rather than writing a size of its own, which is
+ * what keeps the sentence above true.
+ */
+
+@import "./tokens.css";
+@import "./fonts.css";
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "./kit.css";
+@import "./print.css";
+
+/*
+ * The dark half is used only when DESIGN.md records an explicit request.
+ * Its switch is pressed by the visitor, never selected by the operating system.
+ */
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * The join. Every right-hand side is a name `tokens.css` or `fonts.css` defines, so this
+ * block invents nothing - it only says which utility name reaches which of this app's own.
+ *
+ * The corner sizes are multiples of the one chosen radius rather than a subtraction, so a
+ * look that asked for square corners stays square at every size instead of going negative.
+ */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --radius-xs: calc(var(--radius) * 0.4);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+  --shadow-2xs: var(--shadow);
+  --shadow-xs: var(--shadow);
+  --shadow-sm: var(--shadow);
+  --shadow-md: var(--shadow);
+  --font-sans: var(--font-body);
+  --font-heading: var(--font-display);
+}
+
+/*
+ * The starting styles, and why they are inside a layer.
+ *
+ * Everything below is what this app looks like before anybody writes a line of their own:
+ * the page, the headings, the form, the five bands. It sits in `@layer base` so that a
+ * utility class always wins over it - which is the whole reason the component kit works.
+ *
+ * A rule written OUTSIDE a layer beats every layer, so an unlayered `button { ... }` here
+ * would quietly override the kit's own Button on every screen and nothing would report it:
+ * the colours would still be this app's, and the shape, the size and the hover would not be
+ * the kit's. That is the trap this block exists to close.
+ *
+ * So: starting styles go in here. Anything a screen wants differently is a utility class or
+ * a rule of its own, and it wins.
+ *
+ * The first rule is the one default the kit is written against. A border utility with no
+ * colour of its own draws in the current text colour, which is never what a card's divider
+ * means; this is what makes it draw in `--border` instead.
+ */
+@layer base {
+  * {
+    box-sizing: border-box;
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    margin: 0;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-body);
+    font-size: var(--reading);
+    line-height: 1.55;
+  }
+
+  /*
+   * The starting page's own shape, and why it is a class rather than `body` and
+   * `main`.
+   *
+   * The narrow centred column below is what the notes demo this template ships
+   * wants. It is NOT what a screen wants, and `body` and `main` are every screen:
+   * a layer rule is beaten only by a utility somebody wrote, and `flex-1` writes
+   * `flex`, not `max-width`, while nothing writes a margin or a padding for you.
+   *
+   * Measured 2026-09-02 on a real project set up from this template, with a real
+   * look emitted into it, at 1280x800. The look step draws a person one full-width
+   * page of their own app - top bar flush to the edge, content filling what is
+   * left. Drawing that same page's markup here, `main` came out 372.8 x 505.6
+   * with `max-width: 640px` and `margin: 0 433.6px` instead of 1280 x 747; and an
+   * ordinary sidebar layout - an `<aside>` beside `<main class="flex flex-1 ...">`
+   * - put `main` at 640px with two 188px gutters of empty page around it, the
+   * whole app floating 48px below the top of the window on `body`'s padding.
+   *
+   * So the shape moved onto the page that wants it. `max-width` is the column
+   * plus its own gutters because everything here is `border-box`, which is what
+   * makes the demo land pixel for pixel where it did before.
+   *
+   * This is the same trap the `button`, `input` and `label` rules below were
+   * narrowed for. It reaches `body`, `main`, `form`, `h1` and `h2` too, and those
+   * five are what a screen is made of, so their shape lives on `.starting-page`
+   * and their colour, face and size stay here where every screen wants them.
+   */
+  .starting-page {
+    margin: 0 auto;
+    max-width: calc(40rem + 2.5rem);
+    padding: 3rem 1.25rem;
+  }
+
+  /*
+   * A heading's FACE is a starting style; its SPACING is the page's business.
+   *
+   * The face, the weight and the size stay here, so a bare `<h1>` on any screen
+   * is set in the look's display family rather than in the browser's own bold.
+   * The margins moved to the starting page for the reason `.starting-page` and
+   * the form rule above give: measured 2026-09-02, the look board draws its page
+   * head as `flex flex-col gap-1` around an `h1` and a line under it, and the
+   * same markup in the app came out 5.6px taller because a bare `h1` rule was
+   * still adding a bottom margin inside a flex column that had already said what
+   * the gap was. `h2`'s was 36px above every one of them.
+   */
+  h1 {
+    margin: 0;
+    font-family: var(--font-display);
+    /* The weight that face was actually shipped at - never the browser's own bold,
+       which it would have to fake for a display face that ships one weight. */
+    font-weight: var(--display-weight);
+    font-size: 1.75rem;
+    letter-spacing: -0.01em;
+  }
+
+  h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: var(--display-weight);
+    font-size: 1.1rem;
+  }
+
+  .starting-page h1 {
+    margin-bottom: 0.35rem;
+  }
+
+  .starting-page h2 {
+    margin: 2.25rem 0 0.75rem;
+  }
+
+  .tagline {
+    margin: 0;
+    color: var(--muted-foreground);
+  }
+
+  .notes {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .notes li {
+    padding: 0.7rem 0.9rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--card);
+    box-shadow: var(--shadow);
+    color: var(--card-foreground);
+  }
+
+  .notes li + li {
+    margin-top: 0.5rem;
+  }
+
+  .empty {
+    color: var(--muted-foreground);
+  }
+
+  /*
+   * The starting page's form, for the same reason `.starting-page` exists above.
+   * A bottom-aligned wrapping row is what the notes demo wants; it is not what
+   * every form a screen writes wants, and `<form>` is every form. Measured: a
+   * form written `flex flex-col gap-4` still came out `flex-wrap: wrap` and
+   * `align-items: flex-end`, because those two are not what `flex-col` sets.
+   */
+  .starting-page form {
+    margin-top: 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: flex-end;
+  }
+
+  /*
+   * `:not([data-slot])` on these three for the reason the `button` rule below
+   * spells out: a kit piece writes utilities only for what it means to set, so a
+   * base rule reaches straight through for everything else. Measured 2026-09-02
+   * on a page holding one of every kit piece, before the scoping: the kit's own
+   * Input carried this rule's `margin-top` (4px) and its focus rule's outline
+   * width and offset (2px each, drawn by nobody only because the piece says
+   * `outline-none`); the kit's Label was `flex: 1 1 256px` and painted in
+   * `--muted-foreground` where it means to inherit the page's ink.
+   */
+  /* Only the notes demo needs a growing label in its wrapping form row.
+   * A plain label in a screen's column form must keep its content height. */
+  .starting-page > form > label:not([data-slot]) {
+    display: block;
+    flex: 1 1 16rem;
+    font-size: 0.85rem;
+    color: var(--muted-foreground);
+  }
+
+  input:not([data-slot]) {
+    margin-top: 0.25rem;
+    width: 100%;
+    padding: 0.55rem 0.7rem;
+    border: 1px solid var(--input);
+    border-radius: var(--radius);
+    background: var(--card);
+    color: var(--foreground);
+    font: inherit;
+  }
+
+  input:not([data-slot]):focus-visible,
+  button:not([data-slot]):not([class*="rounded-"]):not([class*="bg-"]):not([class*="text-"]):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  .secondary {
+    background: var(--secondary);
+    color: var(--secondary-foreground);
+  }
+
+  .panel {
+    background: var(--popover);
+    color: var(--popover-foreground);
+  }
+
+  .side {
+    background: var(--sidebar);
+    color: var(--sidebar-foreground);
+    border-right: 1px solid var(--sidebar-border);
+  }
+
+  .side .current {
+    background: var(--sidebar-primary);
+    color: var(--sidebar-primary-foreground);
+  }
+
+  .side a:hover {
+    background: var(--sidebar-accent);
+    color: var(--sidebar-accent-foreground);
+  }
+
+  .side a:focus-visible {
+    outline: 2px solid var(--sidebar-ring);
+  }
+
+  .quiet {
+    background: var(--muted);
+  }
+
+  /*
+   * The five bands are MARKS, never words.
+   *
+   * They are held to the floor a shape has to clear against a surface, which is
+   * lower than the floor words have to clear - so painting a caption in one is
+   * asking a colour to do a job it was never checked for. Measured: a band that
+   * cleared its surface as a mark came back at 2.57 against a panel, well under
+   * what words need. Fill with them; label beside them in `--foreground`.
+   */
+  .figure .one { background: var(--chart-1); }
+  .figure .two { background: var(--chart-2); }
+  .figure .three { background: var(--chart-3); }
+  .figure .four { background: var(--chart-4); }
+  .figure .five { background: var(--chart-5); }
+
+  .figure li {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    color: var(--foreground);
+  }
+
+  .figure span {
+    width: 0.9rem;
+    height: 0.9rem;
+    border-radius: var(--radius-xs);
+  }
+
+  /*
+   * A plain `<button>` that nobody styled. The kit's own Button is the one to reach for -
+   * this is what the browser's grey rectangle becomes until then.
+   *
+   * `:not([data-slot])` is what holds it to that, and it was measured rather than
+   * guessed. The sentence that used to stand here - "a utility class or the kit's
+   * Button beats it from outside this layer" - is true only of a utility somebody
+   * WROTE, and the kit's quieter buttons deliberately write none: `variant="ghost"`
+   * names no background and no colour at all, because it means "take the surface you
+   * are on". So this rule reached straight through and painted every ghost button as a
+   * filled primary one, and an `outline` button - which names a background but no
+   * colour - came out with white words on a white face. The same went for every
+   * `Toggle`. Measured 2026-09-02 on the first page to use them: computed background
+   * `var(--primary)`, computed colour `var(--primary-foreground)`, on buttons whose
+   * class list carried the ghost variant correctly.
+   *
+   * Every piece of the kit marks itself with `data-slot`, so naming that is most of
+   * the fix, and a hand-written button keeps exactly the look it had.
+   *
+   * `data-slot` is not all of it, though, because two buttons in the kit are drawn by
+   * somebody else's code and carry no mark of ours. Measured 2026-09-02 with the first
+   * scoping alone in place: the month arrows on every calendar and date field - drawn
+   * by react-day-picker, styled by our own `buttonVariants({ variant: "ghost" })` -
+   * came out 28x28 filled `var(--primary)` with white marks in them, and the date
+   * field's clear cross came out 32x17.6 filled the same, inside a 16px slot. So the
+   * rule also stands aside for a button that carries any styling of its own: a class
+   * naming a corner, a background or an ink. A button nobody styled has none of those
+   * and keeps every line below; the three narrowings cost it nothing.
+   */
+  button:not([data-slot]):not([class*="rounded-"]):not([class*="bg-"]):not([class*="text-"]) {
+    padding: 0.55rem 1rem;
+    border: 0;
+    border-radius: var(--radius);
+    background: var(--primary);
+    color: var(--primary-foreground);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  button:not([data-slot]):not([class*="rounded-"]):not([class*="bg-"]):not([class*="text-"])[disabled] {
+    opacity: 0.6;
+    cursor: default;
+  }
+
+  .problem {
+    flex: 1 0 100%;
+    margin: 0;
+    color: var(--destructive);
+    font-size: 0.9rem;
+  }
+
+  .problem strong {
+    padding: 0.1rem 0.4rem;
+    border-radius: var(--radius);
+    background: var(--destructive);
+    color: var(--destructive-foreground);
+  }
+
+  /*
+   * Calmer motion for people who turn it off.
+   *
+   * Every computer and phone lets a person ask for less movement on screen, and
+   * some people need it: a window that zooms in or a panel that slides across can
+   * make them feel unwell. The kit's windows, menus and pop-ups get their entrance
+   * from `tw-animate-css` (`animate-in`, `zoom-in-95`, `slide-in-from-top-2` and the
+   * rest), which moves them without asking; the side panel and the navigation
+   * menu's panels slide on a transition of their own. Only the shimmer in `kit.css`
+   * answers this question by itself.
+   *
+   * So for those people every entrance and exit keeps its fade and loses its
+   * movement: nothing slides, zooms or turns, and a window still visibly comes and
+   * goes at the moment it always did. The animation keeps running rather than being
+   * switched off, on purpose: a kit window waits for its closing animation to end
+   * before it leaves, and a fade that still ends is what keeps opening and closing
+   * exactly as reliable as before. A fade is not movement; it stays.
+   *
+   * `!important` is how a starting style reaches past a utility, and this is the
+   * only place this file uses it. Inside a layer it counts the other way round: an
+   * important rule in `base` beats even an important utility. That is the point - a
+   * person who asked for stillness asked for it on every screen.
+   *
+   * Two pieces still move: the drawer and the toast. Both are pulled by a finger
+   * and work out their own position as they go, so holding them still is a change
+   * to make in the screen that uses them, not a line here. Spinners and skeletons
+   * are each screen's own choice too: `motion-reduce:animate-none` stops one, as
+   * `loading.jsx` does, and words beside it keep saying what is happening. Never
+   * hide a thing here to stop it moving; stop the movement.
+   */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      --tw-enter-translate-x: 0 !important;
+      --tw-enter-translate-y: 0 !important;
+      --tw-enter-scale: 1 !important;
+      --tw-enter-rotate: 0 !important;
+      --tw-exit-translate-x: 0 !important;
+      --tw-exit-translate-y: 0 !important;
+      --tw-exit-scale: 1 !important;
+      --tw-exit-rotate: 0 !important;
+    }
+
+    /*
+     * The side panel and the navigation menu's panels rest where they open and
+     * only start a little to one side. Holding them at rest while they come and go
+     * leaves the fade they already carry.
+     */
+    [data-slot="sheet-content"]:is([data-starting-style], [data-ending-style]),
+    [data-slot="navigation-menu-content"]:is([data-starting-style], [data-ending-style]) {
+      translate: none !important;
+    }
+
+    /*
+     * The navigation menu's pop-up and the autocomplete list zoom on a transition
+     * of their own while they come and go. No kit piece rests at a size other than
+     * its own, so holding every coming and going at its size moves nothing at rest.
+     */
+    :is([data-starting-style], [data-ending-style]) {
+      scale: none !important;
+    }
+  }
+}
+
+/*
+ * The tip jar's page (`app/page.tsx` and the parts it draws).
+ *
+ * The counter of a corner cafe. A warm cream page; on the left the one thing
+ * to do, on a paper card; on the right the jar on its shelf of steamed milk:
+ * a measuring jar that fills with honey, and each tip as a paper receipt.
+ *
+ * Every colour below is one of the look's names from `tokens.css`, or a mix
+ * of two of them, and each ground carries the words that were measured on it:
+ * `--foreground` and `--muted-foreground` on the page, on paper (`--card`),
+ * on milk (`--secondary`, `--muted`) and on honey foam (`--accent`);
+ * `--primary-foreground` on honey (`--primary`). Honey fills shapes and the
+ * one main button; it never colours a word.
+ *
+ * Headings, button words, labels and figures are set in the heading face
+ * (`--font-display`, at `--display-weight`, the one weight it ships in); the
+ * words a person reads are set in the reading face (`--font-body`).
+ *
+ * These rules sit outside every layer on purpose, so they win over the kit's
+ * utilities for what they set. They set surfaces, shapes, type and spacing,
+ * never a disabled or invalid look: the kit's pieces keep those. The one
+ * focus look set here is the outline of the page's buttons, the same one its
+ * links and folds have. Corners and shadows read the look's own sizes.
+ */
+.jar-page {
+  min-height: 100dvh;
+  background: var(--background);
+  color: var(--foreground);
+}
+
+/* The page's own shape: a wide shell, so the two columns have room. */
+.jar-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+  margin: 0 auto;
+  max-width: 80rem;
+  padding: 1.5rem 1rem 3.5rem;
+}
+
+@media (min-width: 40rem) {
+  .jar-shell {
+    padding: 2.5rem 1.5rem 4.5rem;
+  }
+}
+
+/*
+ * The stage: the opening and the one thing to do on the left, the jar on the
+ * right. On a phone they follow each other in the page's own order.
+ */
+.jar-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.75rem;
+}
+
+/*
+ * On a wide screen the left column has three places, top to bottom: the
+ * opening, the one thing to do, and the owner's fold "Change the jar" when
+ * there is one. The space between them is each part's own top margin, so an
+ * empty third place costs no room.
+ */
+@media (min-width: 64rem) {
+  .jar-stage {
+    grid-template-columns: minmax(0, 11fr) minmax(0, 13fr);
+    grid-template-rows: auto auto 1fr;
+    align-items: start;
+    gap: 0 3.5rem;
+  }
+
+  .jar-intro {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .jar-action {
+    grid-column: 1;
+    grid-row: 2;
+    margin-top: 2rem;
+  }
+
+  .jar-change {
+    grid-column: 1;
+    grid-row: 3;
+    margin-top: 1rem;
+  }
+
+  /* The jar stays in view while a longer left column scrolls past it. */
+  .jar-side {
+    position: sticky;
+    top: 1.5rem;
+    grid-column: 2;
+    grid-row: 1 / span 3;
+  }
+}
+
+/*
+ * The opening: the test network's badge and line, the title with its cup, one
+ * sentence, three facts. It is a container, so its facts can ask how much
+ * room the opening has (see `.jar-facts`).
+ */
+.jar-intro {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+  container: jar-intro / inline-size;
+}
+
+/*
+ * Once a jar is set up (`data-compact`, from `page.tsx`) the jar's own title
+ * leads the page, so the opening is the same words in less room.
+ */
+.jar-intro[data-compact] {
+  gap: 0.625rem;
+}
+
+.jar-intro[data-compact] .jar-title {
+  gap: 0.625rem;
+  font-size: 1.75rem;
+  letter-spacing: -0.01em;
+}
+
+.jar-intro[data-compact] .jar-tagline {
+  font-size: 1rem;
+}
+
+.jar-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem 0.75rem;
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.jar-notice [data-slot="badge"] {
+  height: 1.625rem;
+  padding-inline: 0.75rem;
+  border-color: color-mix(in srgb, var(--input) 60%, transparent);
+  background: var(--card);
+  color: var(--card-foreground);
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+}
+
+/* The title follows the opening's own width (`cqi` is a hundredth of it), so a longer name stays on one line. */
+.jar-title {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  font-size: clamp(2.5rem, 11cqi, 3.75rem);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+/* The cup: a small honey disc beside the title. A mark, not a logo. */
+.jar-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 0.95em;
+  height: 0.95em;
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.jar-mark svg {
+  width: 50%;
+  height: 50%;
+}
+
+.jar-tagline {
+  margin: 0;
+  max-width: 34rem;
+  font-size: clamp(1.0625rem, 0.95rem + 0.5vw, 1.25rem);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+/*
+ * Three facts about a payment on Stellar: an icon, a bold line and a note
+ * each. They follow the opening's own width, not the screen's:
+ *
+ *  - narrow (a phone): a short list, each fact two lines beside its icon;
+ *  - from 25rem: each fact on one line, icon, bold line and note;
+ *  - from 33rem, while no jar is set up: three small milk tiles side by side.
+ *
+ * The small opening over a set-up jar never has tiles.
+ */
+.jar-facts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.jar-facts li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: 0 0.625rem;
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.jar-facts svg {
+  grid-row: span 2;
+  align-self: center;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.jar-facts strong {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: var(--display-weight);
+}
+
+.jar-facts span {
+  color: var(--muted-foreground);
+}
+
+@container jar-intro (min-width: 25rem) {
+  .jar-facts li {
+    grid-template-columns: auto auto minmax(0, 1fr);
+    gap: 0 0.5rem;
+  }
+
+  .jar-facts svg {
+    grid-row: auto;
+  }
+}
+
+@container jar-intro (min-width: 33rem) {
+  .jar-intro:not([data-compact]) .jar-facts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .jar-intro:not([data-compact]) .jar-facts li {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 0.125rem;
+    padding: 0.75rem 0.875rem 0.875rem;
+    border-radius: var(--radius-lg);
+    background: var(--secondary);
+    color: var(--secondary-foreground);
+  }
+
+  .jar-intro:not([data-compact]) .jar-facts svg {
+    grid-row: auto;
+    align-self: start;
+    width: 1.125rem;
+    height: 1.125rem;
+    margin-bottom: 0.25rem;
+  }
+}
+
+/* The small opening: the same facts, a little smaller and closer. */
+.jar-intro[data-compact] .jar-facts {
+  gap: 0.25rem;
+}
+
+.jar-intro[data-compact] .jar-facts svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.jar-intro[data-compact] .jar-facts strong {
+  font-size: 0.9375rem;
+}
+
+/*
+ * A paper card: the set-up step, the line that says the jar is not ready, and
+ * the till. Paper, a hairline, the look's round corner and its one shadow.
+ */
+.jar-card,
+.jar-till {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background: var(--card);
+  box-shadow: var(--shadow);
+  color: var(--card-foreground);
+}
+
+.jar-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1.25rem;
+}
+
+@media (min-width: 40rem) {
+  .jar-card {
+    padding: 1.75rem;
+  }
+}
+
+/* The quiet card: the jar is not set up, and this visitor cannot do it. Milk, no shadow. */
+.jar-card[data-quiet] {
+  background: var(--secondary);
+  box-shadow: none;
+  color: var(--secondary-foreground);
+}
+
+.jar-card-mark {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--card-foreground);
+}
+
+.jar-card-mark svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.jar-card-title {
+  font-size: 1.5rem;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.jar-card-intro {
+  margin: 0;
+  max-width: 36rem;
+  color: var(--muted-foreground);
+}
+
+/* A fold inside a card: a question as its handle, the answer inside. */
+.jar-fold {
+  align-self: stretch;
+  border-radius: var(--radius-lg);
+  background: var(--muted);
+  color: var(--foreground);
+  font-size: 0.9375rem;
+}
+
+.jar-fold > summary {
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+}
+
+.jar-fold > p {
+  margin: 0;
+  padding: 0 1rem 1rem;
+  line-height: 1.55;
+}
+
+.jar-fold > summary:focus-visible,
+.jar-change > summary:focus-visible,
+.jar-link:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* A form in a card: its boxes in one column, the save under them. */
+.jar-form {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  gap: 1.125rem;
+}
+
+/* Labels in the heading face; the hint under a box a little smaller than the words around it. */
+.jar-page [data-slot="field-label"] {
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  font-weight: var(--display-weight);
+}
+
+.jar-page [data-slot="field-description"],
+.jar-page [data-slot="field-error"] {
+  max-width: 60ch;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+/* A typing box tall enough for a finger, on paper. Its edge, focus, invalid and resting looks stay the piece's. */
+.jar-page [data-slot="input"] {
+  height: 2.75rem;
+  padding-inline: 0.875rem;
+  background: var(--card);
+  font-size: 1rem;
+}
+
+/*
+ * A wallet address is longer than its box at every width, so the form writes
+ * it out whole under the box (`.jar-address-typed`). In the box: evenly
+ * spaced figures, and smaller ones from 40rem so more of it shows. On a phone
+ * the box keeps the full size, because a phone zooms the page for less.
+ */
+.jar-page [data-slot="input"].jar-address-box {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 40rem) {
+  .jar-page [data-slot="input"].jar-address-box {
+    font-size: 0.8125rem;
+  }
+}
+
+/* The amount is the tip itself: a larger figure in the heading face. */
+.jar-page [data-slot="input"].jar-amount {
+  height: 3.25rem;
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--display-weight);
+}
+
+/*
+ * The page's buttons: the kit's Button as a pill, tall enough for a finger,
+ * its words in the heading face. Its colours, its focus ring and its resting
+ * look stay the piece's own.
+ */
+.jar-press[data-slot="button"] {
+  height: 2.75rem;
+  padding-inline: 1.375rem;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  font-weight: var(--display-weight);
+}
+
+/* Under the pointer the honey button gets a little deeper, never paler: paler is how a resting button looks. */
+.jar-press[data-slot="button"]:not(.jar-press-quiet):hover {
+  background: color-mix(in srgb, var(--primary) 92%, var(--foreground));
+}
+
+/* Focus: the same clear outline as the page's links and folds. */
+.jar-press[data-slot="button"]:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* The quiet button (the kit's outline one) sits on paper or on milk: paper under it, and an edge that shows on both. */
+.jar-press-quiet[data-slot="button"] {
+  border-color: var(--input);
+  background: var(--card);
+  color: var(--card-foreground);
+}
+
+.jar-press-quiet[data-slot="button"]:hover {
+  background: var(--muted);
+}
+
+/* A link in the page's words. */
+.jar-link {
+  border-radius: var(--radius-xs);
+  font-size: 0.875rem;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+/* Small words: a hint under a list, the reason a button rests, the wait lines. */
+.jar-small {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+/* The lines about Varial's window, under a button that waits for it: a little room above each. */
+.jar-wait-lines > p {
+  margin-top: 0.5rem;
+}
+
+/* A line that says what is awaited, with the spinner before it. */
+.jar-waiting {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  margin: 0;
+  color: var(--muted-foreground);
+}
+
+/*
+ * A note on the counter (`jar-note.tsx`): a state said in words, with a mark.
+ * Quiet is milk, warm is honey foam, a problem is paper with a brick edge and
+ * a brick mark. The words stay the ground's own ink in all three.
+ */
+.jar-note {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-self: stretch;
+  gap: 0.75rem;
+  padding: 0.875rem 1rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-lg);
+  background: var(--muted);
+  color: var(--foreground);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.jar-note[data-tone="warm"] {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+.jar-note[data-tone="problem"] {
+  border-color: var(--destructive);
+  background: var(--card);
+  color: var(--card-foreground);
+}
+
+/* On the shelf, which is milk itself, a quiet note is paper. */
+.jar-shelf .jar-note[data-tone="quiet"] {
+  background: var(--card);
+  color: var(--card-foreground);
+}
+
+.jar-note-mark svg {
+  display: block;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 0.125rem;
+}
+
+.jar-note[data-tone="problem"] .jar-note-mark {
+  color: var(--destructive);
+}
+
+.jar-note-words {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.375rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/*
+ * The left column once the jar is set up: the jar's sign, then the till.
+ */
+.jar-action {
+  min-width: 0;
+}
+
+section.jar-action:not(.jar-card) {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+/* The jar's sign: its title, and the wallet its tips go to, written out whole so it can be checked. */
+.jar-sign {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  padding-inline-start: 1rem;
+  border-inline-start: 0.25rem solid var(--primary);
+}
+
+.jar-sign-title {
+  font-size: clamp(1.75rem, 1.4rem + 1.5vw, 2.5rem);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.jar-sign-label {
+  margin: 0.25rem 0 0;
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+}
+
+/* A wallet address, whole: evenly spaced figures, broken where it must, into lines of even length. */
+.jar-address {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  line-height: 1.5;
+  word-break: break-all;
+  text-wrap: balance;
+}
+
+/* The address as typed into the owner's form, under its box: a slip of milk, so it reads as a copy to check. */
+.jar-address-typed {
+  padding: 0.5rem 0.875rem;
+  border-radius: var(--radius-md);
+  background: var(--muted);
+  color: var(--foreground);
+}
+
+/* The till: the wallet card, where a tip is left. */
+.jar-till {
+  --card-spacing: 1.25rem;
+  font-size: 0.9375rem;
+}
+
+@media (min-width: 40rem) {
+  .jar-till {
+    --card-spacing: 1.75rem;
+  }
+}
+
+.jar-till-title {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 1.5rem;
+  font-weight: var(--display-weight);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.jar-till-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: var(--secondary);
+  color: var(--secondary-foreground);
+}
+
+.jar-till-mark svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.jar-till [data-slot="card-description"] {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+/* Once a wallet is connected (`data-done`) the opening line is small: the wallet and the form lead. */
+.jar-till [data-slot="card-description"][data-done] {
+  font-size: 0.8125rem;
+}
+
+/*
+ * The connected wallet: its short address and what it holds, on milk. On a
+ * phone each is one line, its label on the left and its figure on the right;
+ * from 40rem they are two tiles side by side. A figure never breaks from its
+ * unit.
+ */
+.jar-wallet {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-self: stretch;
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.jar-wallet > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.125rem 1rem;
+  min-width: 0;
+  padding: 0.625rem 1rem;
+  border-radius: var(--radius-lg);
+  background: var(--secondary);
+  color: var(--secondary-foreground);
+}
+
+.jar-wallet dt {
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+}
+
+.jar-wallet dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--display-weight);
+  white-space: nowrap;
+}
+
+@media (min-width: 40rem) {
+  .jar-wallet {
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  }
+
+  .jar-wallet > div {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    justify-content: flex-start;
+    padding: 0.75rem 1rem;
+  }
+}
+
+.jar-wallet-reading {
+  color: var(--muted-foreground);
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+/* The tip form, under the wallet: a dashed line sets it apart, like the edge of a receipt. */
+.jar-tip-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.125rem;
+  padding-top: 1.25rem;
+  border-top: 1px dashed color-mix(in srgb, var(--input) 60%, transparent);
+}
+
+/* Who the tip goes to: one line. */
+.jar-goes-to {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.625rem;
+  margin: 0;
+}
+
+.jar-goes-to dt {
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+}
+
+.jar-goes-to dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  overflow-wrap: anywhere;
+}
+
+/* The note's room: a thin bar that fills as the note grows, and the same count in words under it. */
+.jar-room-bar [data-slot="progress-track"] {
+  height: 0.375rem;
+  background: var(--secondary);
+}
+
+.jar-room-bar[data-full] [data-slot="progress-indicator"] {
+  background: var(--destructive);
+}
+
+.jar-note-room {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.jar-note-room[data-full] {
+  color: var(--foreground);
+}
+
+/* The thank-you: the jar owner's own line, after a tip went through. Honey foam, the line in the heading face. */
+.jar-thanks {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.875rem;
+  padding: 1rem 1.125rem;
+  border-radius: var(--radius-lg);
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+.jar-thanks-mark {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-top: 0.125rem;
+}
+
+.jar-thanks-line {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.1875rem;
+  font-weight: var(--display-weight);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.jar-thanks .text-muted-foreground {
+  color: var(--accent-foreground);
+}
+
+/*
+ * The receipt of a tip that went through, first in the tip form: a slip of
+ * paper with a torn lower edge (the same paper as a tip's receipt, see
+ * `.jar-ticket`) on the honey foam. On the slip: a honey heart, the owner's
+ * thank-you line and the amount as a large figure; under a dashed line, the
+ * sentence that says the tip arrived and the link to the public record.
+ */
+.jar-thanks-sent {
+  display: block;
+  padding: 0.625rem;
+}
+
+.jar-slip {
+  padding: 1rem 1.125rem calc(1rem + var(--jar-tooth));
+}
+
+.jar-slip-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.375rem 0.75rem;
+}
+
+.jar-slip-head .jar-thanks-mark {
+  margin-top: 0.1875rem;
+  fill: var(--primary);
+  stroke: var(--primary);
+}
+
+.jar-slip-head .jar-thanks-line {
+  flex: 1 1 11rem;
+  min-width: 0;
+  font-size: 1.375rem;
+  line-height: 1.25;
+}
+
+.jar-slip-amount {
+  flex: none;
+  margin-inline-start: auto;
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--display-weight);
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.jar-slip-foot {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  margin-top: 0.75rem;
+  padding-top: 0.625rem;
+  border-top: 1px dashed var(--border);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+/*
+ * The shelf: the right column, where the jar stands. Steamed milk, no shadow:
+ * it is the quiet half of the page. The example's shelf (`example-jar.tsx`)
+ * has a dashed edge, so it reads as a sample and not as the jar's own.
+ */
+.jar-shelf {
+  --card-spacing: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 1.25rem;
+  border: 2px solid transparent;
+  border-radius: var(--radius-xl);
+  background: var(--secondary);
+  box-shadow: none;
+  color: var(--secondary-foreground);
+  font-size: 0.9375rem;
+  container: jar-shelf / inline-size;
+}
+
+@media (min-width: 40rem) {
+  .jar-shelf {
+    padding: 1.75rem;
+  }
+}
+
+/* The kit's card puts its own inner padding on (and a ring, which the shelf's "box-shadow: none" above takes off); the shelf sets its own. */
+.jar-shelf [data-slot="card-header"],
+.jar-shelf [data-slot="card-content"] {
+  padding-inline: 0;
+}
+
+.jar-example {
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--input) 60%, transparent);
+}
+
+.jar-shelf-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.375rem;
+}
+
+.jar-shelf-head [data-slot="badge"] {
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+}
+
+.jar-shelf-title {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: var(--display-weight);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.jar-shelf-intro {
+  margin: 0;
+  max-width: 60ch;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+/*
+ * The shelf's body: the jar's meter and the list of receipts. It follows the
+ * shelf's own width, not the screen's (the shelf is the container
+ * `jar-shelf`): with 32rem or more inside the shelf the jar stands beside the
+ * list, large, with its sum under it; in less room the jar stands above the
+ * list, small, with its sum beside the glass.
+ */
+.jar-shelf-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 1.25rem;
+}
+
+/* The list's column. Its main button is always its first line, so it keeps its place from one state to the next. */
+.jar-shelf-list {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+  min-width: 0;
+}
+
+/*
+ * The jar's meter (`jar-meter.tsx`): a measuring jar, the honey in it, and the
+ * sum beside or under it. The honey's level is set in the drawing itself;
+ * here it only gets its colour and a slow rise.
+ */
+.jar-meter {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+}
+
+@container jar-shelf (min-width: 32rem) {
+  .jar-shelf-body {
+    grid-template-columns: 12rem minmax(0, 1fr);
+    gap: 1.75rem;
+  }
+
+  .jar-meter {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.875rem;
+  }
+}
+
+/* Room on the jar's right for the two numbers of its scale. */
+.jar-meter-glass {
+  position: relative;
+  padding-inline-end: 2rem;
+}
+
+.jar-meter-glass svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.jar-meter-lid {
+  fill: var(--foreground);
+}
+
+/* Empty glass: a little lighter than the shelf behind it, so it reads as glass and not as paper. */
+.jar-meter-inside,
+.jar-meter-neck {
+  fill: color-mix(in srgb, var(--card) 60%, var(--secondary));
+}
+
+/* The neck joins the lid to the glass, with the glass's own edge. */
+.jar-meter-neck {
+  stroke: var(--foreground);
+  stroke-width: 3;
+}
+
+.jar-meter-honey,
+.jar-meter-surface {
+  fill: var(--primary);
+  transition:
+    y 600ms ease-out,
+    height 600ms ease-out;
+}
+
+/* The honey's surface: a thin lighter line on top of it. */
+.jar-meter-surface {
+  fill: color-mix(in srgb, var(--primary) 50%, var(--accent));
+}
+
+.jar-meter-tick {
+  stroke: var(--foreground);
+  stroke-linecap: round;
+  stroke-opacity: 0.45;
+  stroke-width: 1.5;
+}
+
+.jar-meter-edge {
+  fill: none;
+  stroke: var(--foreground);
+  stroke-width: 3;
+}
+
+/* The scale's numbers stand at their own lines: the top of the scale and its half. */
+.jar-meter-mark {
+  position: absolute;
+  inset-inline-end: 0;
+  width: 1.75rem;
+  color: var(--muted-foreground);
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--display-weight);
+  line-height: 1;
+  transform: translateY(-50%);
+}
+
+/* Where the two lines are in the drawing: 37 and 92 of its 152 units, from the top. */
+.jar-meter-mark-top {
+  top: 24.3%;
+}
+
+.jar-meter-mark-half {
+  top: 60.5%;
+}
+
+.jar-meter-read {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+/* The sum. When it must break, it breaks into even lines, so the figure keeps its place. */
+.jar-meter-total {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--display-weight);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.jar-meter-total[data-empty] {
+  font-size: 1.125rem;
+}
+
+/* Under the large jar the sum is large too. */
+@container jar-shelf (min-width: 32rem) {
+  .jar-meter-total {
+    font-size: 1.875rem;
+  }
+
+  .jar-meter-total[data-empty] {
+    font-size: 1.25rem;
+  }
+}
+
+.jar-meter-caption {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+/*
+ * The rail of receipts: one tip each. A receipt is a slip of paper with a
+ * torn lower edge: its note in the reading face with the amount on the right,
+ * then the sender and the time in small words. A long note or address wraps
+ * inside its receipt at every width.
+ *
+ * The torn edge is a mask: a row of small triangles cut from the slip's lower
+ * edge. `--jar-tooth` is one tooth's height; a tooth is twice as wide.
+ */
+.jar-rail {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  gap: 0.625rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.jar-ticket,
+.jar-slip {
+  --jar-tooth: 0.375rem;
+  border-radius: var(--radius-xs) var(--radius-xs) 0 0;
+  background: var(--card);
+  color: var(--card-foreground);
+  mask: conic-gradient(from -45deg at bottom, transparent, var(--foreground) 1deg 89deg, transparent 90deg) 50% / calc(var(--jar-tooth) * 2) 100%;
+  animation: jar-slip-in 240ms ease-out both;
+}
+
+.jar-ticket {
+  padding: 0.75rem 1rem calc(0.75rem + var(--jar-tooth));
+}
+
+@keyframes jar-slip-in {
+  from {
+    opacity: 0;
+    translate: 0 0.375rem;
+  }
+}
+
+.jar-ticket-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+}
+
+.jar-ticket-note {
+  min-width: 0;
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.jar-ticket-note[data-none] {
+  color: var(--muted-foreground);
+}
+
+.jar-ticket-amount {
+  flex: none;
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--display-weight);
+  white-space: nowrap;
+}
+
+.jar-ticket-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.875rem;
+  margin-top: 0.375rem;
+  padding-top: 0.375rem;
+  border-top: 1px dashed var(--border);
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+}
+
+.jar-ticket-foot .jar-link {
+  font-size: inherit;
+}
+
+/*
+ * The owner's folded form to change the jar, under the till and as wide as
+ * it (`.jar-stage` places it). Its inner edge is the till's, so the labels of
+ * both cards stand on one line down the column. Its save sits under its own
+ * fields.
+ */
+.jar-change {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background: var(--card);
+  color: var(--card-foreground);
+}
+
+.jar-change > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.875rem 1.25rem;
+  border-radius: var(--radius-xl);
+  cursor: pointer;
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+}
+
+.jar-change > summary svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.jar-change-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 0.25rem 1.25rem 1.25rem;
+}
+
+@media (min-width: 40rem) {
+  .jar-change > summary {
+    padding-inline: 1.75rem;
+  }
+
+  .jar-change-body {
+    padding: 0.25rem 1.75rem 1.75rem;
+  }
+}
+
+/*
+ * "How it works", under the two columns: four short steps in a row on a wide
+ * screen. The numbers are counted by the list itself, so the steps can be
+ * reworded or reordered without renumbering.
+ */
+.jar-how {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding-top: 2rem;
+  border-top: 1px dashed color-mix(in srgb, var(--input) 60%, transparent);
+}
+
+.jar-how-title {
+  font-size: 1.25rem;
+  letter-spacing: -0.01em;
+}
+
+.jar-steps {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem 2rem;
+  margin: 0;
+  padding: 0;
+  counter-reset: jar-step;
+  list-style: none;
+}
+
+@media (min-width: 40rem) {
+  .jar-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 64rem) {
+  .jar-steps {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.jar-steps li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 0.75rem;
+  color: var(--muted-foreground);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  counter-increment: jar-step;
+}
+
+.jar-steps li::before {
+  content: counter(jar-step);
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: var(--secondary);
+  color: var(--secondary-foreground);
+  font-family: var(--font-display);
+  font-size: 0.875rem;
+  font-weight: var(--display-weight);
+}
+
+/* A person who asked for less movement gets none of the page's own: no rising honey, no sliding receipt. */
+@media (prefers-reduced-motion: reduce) {
+  .jar-meter-honey,
+  .jar-meter-surface {
+    transition: none;
+  }
+
+  .jar-ticket,
+  .jar-slip {
+    animation: none;
+  }
+}
